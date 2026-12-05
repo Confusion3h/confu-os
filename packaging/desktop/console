@@ -1,0 +1,18 @@
+#!/bin/sh
+if [ "${1:-}" = inspect ]; then
+  /usr/bin/confu inspect
+  printf "\nPremi Invio per chiudere. "
+  read -r ignored
+  exit
+fi
+echo 'Confu OS / Console operatore'
+echo 'Apri la cartella di un progetto Git fidato e avvia confu review -id ID.'
+if [ -r "$HOME/.config/confu/pc.env" ]; then
+  set -a
+  . "$HOME/.config/confu/pc.env"
+  set +a
+  /usr/bin/confu review
+else
+  echo 'Manca ~/.config/confu/pc.env. Vedi /usr/share/doc/confu-os/README.md.'
+fi
+exec "${SHELL:-/bin/sh}"

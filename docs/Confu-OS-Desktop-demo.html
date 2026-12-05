@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confu OS · Desktop</title>
+<style>
+:root{color-scheme:light;--ink:#252d46;--muted:#4b5672;--white:#fffffff4;--line:#ffffffd8;--shadow:0 12px 40px #333b6630;font:15px/1.4 system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;color:var(--ink);height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 98% 5%,#d89fbe 0,transparent 58%),radial-gradient(ellipse at 2% 102%,#91a7d3 0,transparent 68%),linear-gradient(140deg,#f9f8fd,#dee5f3 60%,#f2dce8)}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #5368a3;outline-offset:3px}
+svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.desktop{position:absolute;inset:0 0 64px;display:grid;grid-template-columns:repeat(4,82px);align-content:start;gap:14px;padding:24px}
+.shortcut{display:grid;place-items:center;gap:7px;min-height:80px;text-align:center;border-radius:16px;font-weight:650;font-size:12px}
+.shortcut:hover,.shortcut:focus-visible{background:#ffffff75}.icon{width:43px;height:43px;border-radius:14px;background:#ffffffc9;display:grid;place-items:center;color:#465781}
+.brand{position:absolute;right:28px;top:24px;font-size:11px;letter-spacing:.22em;color:#3c496b;text-align:right;font-weight:750}.brand small{display:block;font-size:9px;letter-spacing:.15em;margin-top:3px}
+.bar{position:absolute;inset:auto 0 0;height:60px;background:#f8f8ffe3;border-top:1px solid white;display:flex;align-items:center;padding:0 11px;gap:5px;z-index:10;box-shadow:0 -4px 24px #49507d12;backdrop-filter:blur(16px)}
+.bar button{display:inline-grid;place-items:center;min-width:42px;height:42px;border-radius:13px;transition:background .15s,transform .15s}.bar button:hover{background:#fff;transform:translateY(-2px)}
+.bar .active{background:#fff;box-shadow:inset 0 -2px #8095c7}.bar .start-button{background:#ffffffb0}
+.clock{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:8px}.clock svg{width:17px}
+.panel{position:absolute;z-index:9;left:12px;bottom:69px;width:min(456px,calc(100vw - 24px));max-height:calc(100dvh - 89px);overflow:auto;border:1px solid white;border-radius:26px;background:#f8f6ffef;box-shadow:var(--shadow);backdrop-filter:blur(24px);opacity:0;transform:translateY(12px) scale(.98);visibility:hidden;transition:opacity .19s,transform .19s,visibility .19s}
+.panel.open{opacity:1;transform:none;visibility:visible}.menu-core{padding:18px}.menu-core h1{font-size:20px;margin:0 0 10px}.menu-core h2{margin:18px 0 10px;font-size:14px}
+#search{width:100%;border:1px solid #bec9e1;background:white;border-radius:15px;padding:11px 12px}#apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#apps button{display:grid;gap:5px;justify-items:center;align-content:center;border-radius:15px;background:#fff9;padding:10px 4px;min-height:65px;font-size:12px}
+#apps button:hover{background:#e5eafa}#apps .empty{grid-column:1/-1;color:var(--muted)}
+.menu-footer{padding:12px 18px;display:flex;justify-content:space-between;border-top:1px solid white;background:#eeeaf6;color:var(--muted);font-size:12px}
+.window{position:absolute;z-index:2;inset:15% 13% auto 13%;max-width:760px;margin:auto;background:#fcfbffeF;border:1px solid white;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;animation:open .18s ease-out both}
+@keyframes open{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:none}}
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;background:linear-gradient(100deg,#fff,#eeeaf6);font-weight:700;min-height:43px}
+.titlebar button{width:30px;height:28px;border-radius:9px}.titlebar button:hover{background:#e6eaf7}
+.content{padding:21px;min-height:170px}.content h1{font-size:26px;margin:0 0 6px}.content p{color:var(--muted);margin:7px 0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}.chip{padding:9px 13px;background:#edf0fa;border-radius:12px;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){.desktop{grid-template-columns:repeat(2,75px);gap:8px;padding:16px}.window{inset:23% 10px auto}.brand{right:13px;top:17px}.bar{gap:1px;padding:0 5px}.bar button{min-width:39px}.clock{padding-right:7px;gap:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+ <symbol id="i-start" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M15.5 8.5a5 5 0 1 0 0 7"/><path d="M13.5 11h.01"/></symbol>
+ <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></symbol>
+ <symbol id="i-browser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.3 12h17.4M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+ <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+ <symbol id="i-robot" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 4v3M8 13h.1m7.9 0h.1m-6 3h4"/></symbol>
+ <symbol id="i-controls" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16m-11-2v4m6-9v4m-5-9v4"/></symbol>
+ <symbol id="i-notes" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h4"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8a15 15 0 0 1 18 0m-15 4a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01"/></symbol>
+</svg>
+<div class="brand">CONFU OS<small>DEMO INTERATTIVA · DESKTOP</small></div>
+<main class="desktop" id="desktop" aria-label="Scorciatoie desktop"></main>
+<section class="window" id="window" aria-label="Finestra demo" hidden>
+ <div class="titlebar"><span id="title"></span><span><button id="min" aria-label="Riduci a icona">−</button><button id="close" aria-label="Chiudi">×</button></span></div>
+ <div class="content" id="contents"></div>
+</section>
+<section class="panel" id="start" aria-label="Menu Start" inert>
+ <div class="menu-core"><h1>Start</h1><input type="search" id="search" aria-label="Cerca un’app" placeholder="Cerca un’app…"><h2>Applicazioni</h2><div id="apps"></div></div>
+ <div class="menu-footer"><span>Confu OS</span><span>Desktop dimostrativo</span></div>
+</section>
+<nav class="bar" id="bar" aria-label="Barra delle applicazioni">
+ <button class="start-button" id="trigger" type="button" aria-label="Apri Start" aria-expanded="false" aria-controls="start"><svg aria-hidden="true"><use href="#i-start"/></svg></button>
+ <time class="clock" id="clock"></time>
+</nav>
+<script>
+"use strict";
+const entries=[
+ ["files","File","Documenti e cartelle","Questo è un esempio della finestra del gestore file.",["Home","Documenti","Scaricati","Immagini"]],
+ ["browser","Browser","Browser web","Sul desktop vero, questa scorciatoia apre il browser predefinito.",["Scheda nuova"]],
+ ["term","Terminale","Terminale","Il terminale è simulato qui. La versione Debian apre il terminale di sistema.",["Confu OS / Debian"]],
+ ["robot","Console AI","Console AI","Apri le richieste del telefono, controlla il progetto e scegli tra Codex e Cursor.",["Coda richieste","Codex","Cursor"]],
+ ["controls","Impostazioni","Impostazioni","Controlli dimostrativi del desktop.",["Aspetto","Rete","Preferenze"]],
+ ["notes","Note","Note","Una finestra di esempio per provare le animazioni del desktop.",["Nuova nota"]]
+];
+const el=id=>document.getElementById(id);
+const start=el("start"), trigger=el("trigger"), search=el("search"), win=el("window");
+let active=null, minimized=false;
+function icon(id){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("aria-hidden","true");const use=document.createElementNS(svg.namespaceURI,"use");use.setAttribute("href","#i-"+id);svg.append(use);return svg;}
+function button(entry,text){const [id,label]=entry;const b=document.createElement("button");b.type="button";b.title=label;b.setAttribute("aria-label",label);b.dataset.app=id;if(text){const badge=document.createElement("span");badge.className="icon";badge.append(icon(id));b.append(badge,document.createTextNode(label));}else b.append(icon(id));b.addEventListener("click",()=>showApp(entry,b));return b;}
+function menu(on,restore=true){start.classList.toggle("open",on);start.inert=!on;trigger.setAttribute("aria-expanded",String(on));if(on){search.value="";list();requestAnimationFrame(()=>search.focus());}else if(restore)trigger.focus();}
+function showApp(entry,source){menu(false,false);active=entry[0];minimized=false;el("title").textContent=entry[1];const h=document.createElement("h1"),p=document.createElement("p"),chips=document.createElement("div");h.textContent=entry[2];p.textContent=entry[3];chips.className="chips";entry[4].forEach(t=>{const c=document.createElement("span");c.className="chip";c.textContent=t;chips.append(c);});el("contents").replaceChildren(h,p,chips);win.hidden=true;void win.offsetWidth;win.hidden=false;sync();if(source.closest("#start"))el("close").focus();}
+function sync(){document.querySelectorAll(".bar button[data-app]").forEach(b=>b.classList.toggle("active",b.dataset.app===active&&!minimized));}
+const norm=v=>v.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+function list(){const appbox=el("apps");const q=norm(search.value.trim());const found=entries.filter(a=>norm(a[1]).includes(q));appbox.replaceChildren();for(const a of found)appbox.append(button(a,true));if(!found.length){const p=document.createElement("p");p.className="empty";p.textContent="Nessuna app trovata.";appbox.append(p);}}
+for(const entry of entries.slice(0,4)){const a=button(entry,true);a.className="shortcut";el("desktop").append(a);el("bar").insertBefore(button(entry,false),el("clock"));}
+trigger.addEventListener("click",()=>menu(!start.classList.contains("open")));
+search.addEventListener("input",list);search.addEventListener("keydown",event=>{if(event.key==="Enter")el("apps").querySelector("button")?.click();});
+el("min").addEventListener("click",()=>{minimized=true;win.hidden=true;sync();trigger.focus();});
+el("close").addEventListener("click",()=>{active=null;win.hidden=true;sync();trigger.focus();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&start.classList.contains("open"))menu(false);});
+document.addEventListener("pointerdown",event=>{if(start.classList.contains("open")&&!start.contains(event.target)&&!trigger.contains(event.target))menu(false,false);});
+function tick(){const clock=el("clock");clock.replaceChildren(icon("wifi"),document.createTextNode(new Intl.DateTimeFormat("it-IT",{hour:"2-digit",minute:"2-digit"}).format(new Date())));}
+tick();setInterval(tick,12000);
+</script>
+</body></html>

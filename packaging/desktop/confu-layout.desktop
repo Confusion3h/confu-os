@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Confu OS · Attiva barra desktop
+Comment=Applica il profilo desktop con menu Start dopo aver salvato la barra corrente
+Exec=/usr/bin/confu-apply-layout
+Icon=preferences-desktop
+Terminal=true
+Type=Application
+Categories=Settings;DesktopSettings;

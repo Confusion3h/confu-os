@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+wallpaper=/usr/share/backgrounds/confu-wallpaper.svg
+case ":${XDG_CURRENT_DESKTOP:-}:" in *:XFCE:*|*:Xfce:*) ;; *) echo 'Il tema richiede una sessione Xfce.' >&2; exit 1 ;; esac
+command -v xfconf-query >/dev/null
+set_conf() {
+  xfconf-query -c "$1" -p "$2" -t "$3" -s "$4" --create
+}
+set_conf xsettings /Net/ThemeName string Confu-Light
+set_conf xfwm4 /general/theme string Default
+# Xfce names monitor paths differently depending on display hardware.
+paths=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '^/backdrop/screen[^/]+/monitor[^/]+/workspace[0-9]+/(last-image|image-style)$' | sed 's@/[^/]*$@@' | sort -u || true)
+[ -n "$paths" ] || paths=/backdrop/screen0/monitor0/workspace0
+printf '%s\n' "$paths" | while IFS= read -r base; do
+  set_conf xfce4-desktop "$base/last-image" string "$wallpaper"
+  set_conf xfce4-desktop "$base/image-style" int 5
+done
+# Style the panel if present without replacing its plugins or layout.
+panel_ids=$(xfconf-query -c xfce4-panel -l 2>/dev/null | sed -nE 's@^/panels/(panel-[0-9]+)/.*@\1@p' | sort -u || true)
+if [ -n "$panel_ids" ]; then
+  printf '%s\n' "$panel_ids" | while IFS= read -r panel; do
+    set_conf xfce4-panel "/panels/$panel/background-style" uint 0
+  done
+fi

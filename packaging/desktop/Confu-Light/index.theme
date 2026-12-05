@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Confu Light
+Type=X-GNOME-Metatheme
+Comment=White rounded controls for Confu OS
+
+[X-GNOME-Metatheme]
+GtkTheme=Confu-Light
+MetacityTheme=Default
+IconTheme=Adwaita
+CursorTheme=Adwaita

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Confu OS · Applica tema chiaro
+Comment=Imposta in Xfce il tema chiaro e lo sfondo sfumato Confu
+Exec=/usr/bin/confu-apply-theme
+Icon=preferences-desktop-theme
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;

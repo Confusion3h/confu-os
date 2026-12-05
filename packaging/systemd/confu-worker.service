@@ -1,0 +1,15 @@
+[Unit]
+Description=Confu OS - presence for the paired phone
+ConditionPathExists=%h/.config/confu/pc.env
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/confu/pc.env
+ExecStart=/usr/bin/confu worker
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

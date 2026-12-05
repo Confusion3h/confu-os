@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Accendi il PC e invia richieste ai tuoi agenti con Confu OS.">
+  <meta name="theme-color" content="#eeedf6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Confu OS · Controllo remoto</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Salta al contenuto</a>
+  <div class="shell">
+    <header class="top">
+      <a class="brand" href="/" aria-label="Confu OS, pagina iniziale"><img width="35" height="35" src="/icon.svg" alt=""><span>Confu<span class="brand-os"> OS</span></span></a>
+      <nav aria-label="Pannello">
+        <a href="#main" aria-current="page">Pannello</a>
+        <a href="#activity">Attività</a>
+      </nav>
+      <span class="edition"><i></i> REMOTE</span>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="heading">
+        <div class="orb" aria-hidden="true"><div class="orbit"><i></i></div><img src="/icon.svg" alt=""></div>
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="index">01</span> CENTRO DI CONTROLLO</div>
+          <h1 id="heading">Il tuo PC,<br><em>sempre con te.</em></h1>
+          <p>Risveglialo con l’app Android. Invia un lavoro al tuo agente e seguilo da questa console.</p>
+          <div class="hero-action">
+            <button type="button" class="button primary" id="wake" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v9m-4.9-6.1A8 8 0 1 0 17 6"/></svg> Accendi il PC</button>
+            <span class="status unknown" id="pc-status" aria-live="polite"><i></i><span id="pc-state">Non associato</span></span>
+          </div>
+          <p id="wake-note" class="small">Associa il telefono per controllare lo stato del PC.</p>
+          <p class="feedback" id="wake-feedback" role="status"></p>
+        </div>
+      </section>
+      <div class="cards">
+        <section class="panel compose" aria-labelledby="compose-title">
+          <div class="eyebrow"><span class="index">02</span> COLLABORAZIONE AI</div>
+          <h2 id="compose-title">Nuovo lavoro</h2>
+          <p>Scrivi cosa vuoi fare. Il lavoro resta in attesa finché non lo approvi sul PC.</p>
+          <form id="job-form">
+            <fieldset>
+              <legend>Agente</legend>
+              <div class="segmented">
+                <label><input type="radio" name="agent" value="codex" checked><span>Codex</span></label>
+                <label><input type="radio" name="agent" value="cursor"><span>Cursor</span></label>
+              </div>
+            </fieldset>
+            <label for="prompt">Richiesta</label>
+            <textarea id="prompt" name="prompt" rows="4" placeholder="Es. Controlla perché i test del progetto non passano." maxlength="2000" required></textarea>
+            <div class="form-actions"><button class="button primary" id="send" disabled>Invia al PC <span aria-hidden="true">↗</span></button><span class="small">Solo nel progetto configurato sul PC.</span></div>
+          </form>
+          <p class="feedback" id="job-feedback" role="status"></p>
+        </section>
+
+        <section class="panel pair" aria-labelledby="pair-title">
+          <div class="eyebrow"><span class="index">03</span> CONNESSIONE</div>
+          <h2 id="pair-title">Associa il telefono</h2>
+          <p>Inserisci il token telefono generato sul tuo hub Confu. Non condividere il token del PC.</p>
+          <form id="pair-form">
+            <label for="token">Token telefono</label>
+            <input id="token" name="token" type="password" maxlength="512" placeholder="Incolla il token" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <button class="button secondary" id="connect">Associa</button>
+          </form>
+          <div id="pair-connected" hidden><span class="status online"><i></i> Telefono associato</span><button type="button" class="button secondary" id="disconnect">Disassocia</button></div>
+          <p class="feedback" id="pair-feedback" role="status"></p>
+          <p class="small">Il token resta solo in questa sessione del browser. Da fuori casa usa l’indirizzo HTTPS del tuo hub sulla rete privata.</p>
+        </section>
+      </div>
+      <section class="panel activity" id="activity" aria-labelledby="activity-title">
+        <div class="eyebrow"><span class="index">04</span> CRONOLOGIA</div>
+        <div class="section-title"><h2 id="activity-title">Ultimi lavori</h2><button class="button secondary compact" type="button" id="refresh" disabled>Aggiorna</button></div>
+        <p id="activity-note">Associa il telefono per vedere i lavori.</p>
+        <ul class="jobs" id="jobs"></ul>
+      </section>
+    </main>
+    <footer><span>CONFU OS / REMOTE</span><span id="install-note">Per installare l’app, apri il menu del browser e aggiungila alla schermata Home.</span><button id="install" class="button secondary compact" hidden>Installa app</button></footer>
+  </div>
+  <noscript><p class="no-js">Attiva JavaScript per usare il pannello Confu OS.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=Confu OS - private phone hub and Wake-on-LAN relay
+ConditionPathExists=%h/.config/confu/hub.env
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/confu/hub.env
+ExecStart=/usr/bin/confu hub
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

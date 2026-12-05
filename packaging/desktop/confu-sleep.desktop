@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Confu OS · Sospendi per il risveglio
+Comment=Mantieni aperte le applicazioni e risveglia il PC con Wake-on-LAN
+Exec=/usr/bin/confu sleep
+Icon=confu-os
+Terminal=true
+Type=Application
+Categories=System;

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+ <defs>
+  <linearGradient id="back" x2="1" y2="1" gradientUnits="objectBoundingBox">
+   <stop stop-color="#f8f6f7"/><stop offset=".43" stop-color="#dce4f1"/><stop offset="1" stop-color="#f0d2df"/>
+  </linearGradient>
+  <radialGradient id="blush">
+   <stop stop-color="#d798b5" stop-opacity=".85"/><stop offset="1" stop-color="#e6b6cd" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="blue">
+   <stop stop-color="#6e92c7" stop-opacity=".78"/><stop offset="1" stop-color="#8da8d0" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="white">
+   <stop stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+ </defs>
+ <path fill="url(#back)" d="M0 0h1920v1080H0z"/>
+ <ellipse cx="1870" cy="210" rx="1050" ry="940" fill="url(#blush)"/>
+ <ellipse cx="355" cy="920" rx="1100" ry="900" fill="url(#blue)"/>
+ <ellipse cx="720" cy="-35" rx="1100" ry="580" fill="url(#white)"/>
+</svg>

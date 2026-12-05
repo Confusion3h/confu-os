@@ -1,0 +1,19 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+
+headerbar.titlebar {
+  background-image: linear-gradient(to bottom, #ffffff, #f1f3f8);
+  color: #242d42;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+decoration { border-radius: 12px 12px 0 0; }
+button:not(.flat), entry, combobox box.linked button {
+  border-radius: 11px;
+}
+button.suggested-action {
+  background-image: linear-gradient(to bottom, #ffffff, #e5e9f4);
+  border-color: #9daac5;
+  color: #202940;
+  text-shadow: none;
+}
+.xfce4-panel { background-color: #f9f8ff; color: #212a40; }

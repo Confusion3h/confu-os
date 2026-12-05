@@ -1,0 +1,176 @@
+#!/usr/bin/python3
+"""Native Confu launcher: fixed, local actions only."""
+import argparse
+
+from pathlib import Path
+
+import subprocess
+
+import gi
+import sys
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GLib, Gtk
+
+HERE = Path(__file__).resolve().parent
+WALLPAPER = HERE / "confu-wallpaper.svg"
+if not WALLPAPER.is_file():
+    WALLPAPER = Path("/usr/share/backgrounds/confu-wallpaper.svg")
+CONFU = "/usr/bin/confu"
+
+
+def skin(widget, *names):
+    for name in names:
+        widget.get_style_context().add_class(name)
+    return widget
+
+
+def label(text, style, *, wrap=False):
+    item = skin(Gtk.Label(label=text, xalign=0), style)
+    item.set_line_wrap(wrap)
+    return item
+
+
+class Home(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Confu OS")
+        self.set_default_size(900, 565)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_name("confu-os")
+        self.connect("destroy", Gtk.main_quit)
+        skin(self, "confu")
+        title = skin(Gtk.HeaderBar(title="Confu OS", subtitle="Centro di controllo"), "confu")
+        title.set_show_close_button(True)
+        self.set_titlebar(title)
+
+        # The wallpaper is also used as the color wash behind the grouped controls.
+        layout = skin(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=17), "layout")
+        layout.set_border_width(21)
+        self.add(layout)
+
+        rail = skin(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9), "rail")
+        rail.set_size_request(70, -1)
+        layout.pack_start(rail, False, False, 0)
+        for text, icon, fn in [
+            ("Home", "go-home-symbolic", self.reset_focus),
+            ("Apri i miei file", "folder-symbolic", self.files),
+            ("Impostazioni Xfce", "preferences-system-symbolic", self.settings),
+            ("Diagnostica Confu", "utilities-terminal-symbolic", self.inspect),
+        ]:
+            button = Gtk.Button(image=Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.BUTTON))
+            button.set_tooltip_text(text)
+            button.get_accessible().set_name(text)
+            button.connect("clicked", lambda _, action=fn: action())
+            rail.pack_start(button, False, False, 0)
+            if text == "Home":
+                skin(button, "current")
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=13)
+        layout.pack_start(content, True, True, 0)
+        hero = skin(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9), "panel", "hero")
+        content.pack_start(hero, True, True, 0)
+        hero.pack_start(label("C O N F U   /   D E S K T O P", "eyebrow"), False, False, 0)
+        hero.pack_start(label("Confu OS", "title"), False, False, 0)
+        hero.pack_start(label("Il tuo PC, pronto quando vuoi.", "subtitle"), False, False, 0)
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=9, margin_top=12)
+        hero.pack_start(actions, False, False, 0)
+        self.console_button = self.add_button(actions, "Apri console AI", self.console)
+        self.add_button(actions, "Sospendi", self.sleep)
+        self.add_button(actions, "I miei file", self.files)
+
+        panel = skin(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12), "panel")
+        content.pack_start(panel, True, True, 0)
+        panel.pack_start(label("Accesso rapido", "section"), False, False, 0)
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        row.set_homogeneous(True)
+        panel.pack_start(row, True, True, 0)
+        for heading, description in [
+            ("01   Risveglio", "Riprendi la sessione dal telefono sul Wi-Fi di casa."),
+            ("02   Agenti AI", "Ricevi i lavori di Codex e Cursor nella console."),
+            ("03   Debian", "Base Linux stabile con un desktop Xfce leggero."),
+        ]:
+            tile = skin(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7), "tile")
+            tile.pack_start(label(heading, "tile-title"), False, False, 0)
+            tile.pack_start(label(description, "tile-copy", wrap=True), False, False, 0)
+            row.pack_start(tile, True, True, 0)
+        content.pack_start(label("CONFU OS    ·    TEMA CHIARO    ·    ANTEPRIMA", "footer"), False, False, 0)
+
+    def add_button(self, parent, text, action):
+        button = skin(Gtk.Button(label=text), "action")
+        button.connect("clicked", lambda _: action())
+        parent.pack_start(button, False, False, 0)
+        return button
+
+    def reset_focus(self):
+        self.console_button.grab_focus()
+
+    def dialog(self, heading, detail, kind=Gtk.MessageType.INFO, yes=False):
+        box = Gtk.MessageDialog(
+            transient_for=self, modal=True, message_type=kind,
+            buttons=Gtk.ButtonsType.OK_CANCEL if yes else Gtk.ButtonsType.OK,
+            text=heading,
+        )
+        box.format_secondary_text(detail)
+        if yes:
+            box.set_default_response(Gtk.ResponseType.CANCEL)
+        answer = box.run()
+        box.destroy()
+        return answer == Gtk.ResponseType.OK
+
+    def launch(self, argv):
+        try:
+            subprocess.Popen(argv, start_new_session=True)
+        except OSError:
+            self.dialog("Impossibile aprire", "Verifica che l’applicazione richiesta sia installata.", Gtk.MessageType.WARNING)
+
+    def console(self):
+        self.launch(["xdg-open", "http://127.0.0.1:8080/"])
+
+    def files(self):
+        self.launch(["xdg-open", str(Path.home())])
+
+    def settings(self):
+        self.launch(["xfce4-settings-manager"])
+
+    def inspect(self):
+        try:
+            report = subprocess.run([CONFU, "inspect"], capture_output=True, text=True, timeout=4, check=True)
+            self.dialog("Diagnostica Confu", report.stdout.strip())
+        except (OSError, subprocess.SubprocessError):
+            self.dialog("Diagnostica non disponibile", "Installa il pacchetto Confu OS.", Gtk.MessageType.WARNING)
+
+    def sleep(self):
+        if self.dialog("Sospendere il PC?", "La sessione rimane aperta. Per riprenderla, usa il pulsante di accensione o Wake-on-LAN se configurato.", yes=True):
+            self.launch(["/usr/bin/systemctl", "suspend"])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--preview", metavar="PNG", help="salva un'anteprima locale della finestra")
+    options = parser.parse_args()
+    settings = Gtk.Settings.get_default()
+    if settings is None:
+        sys.exit("Avvia Confu Home da una sessione grafica.")
+    settings.set_property("gtk-application-prefer-dark-theme", False)
+    settings.set_property("gtk-theme-name", "Adwaita")
+    provider = Gtk.CssProvider()
+    css = (HERE / "home.css").read_text().replace("WALLPAPER_URI", WALLPAPER.resolve().as_uri())
+    provider.load_from_data(css.encode())
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    home = Home()
+    home.show_all()
+    if options.preview:
+        def save():
+            pix = Gdk.pixbuf_get_from_window(home.get_window(), 0, 0, home.get_allocated_width(), home.get_allocated_height())
+            if pix is None:
+                raise RuntimeError("Nessuna anteprima disponibile")
+            pix.savev(options.preview, "png", [], [])
+            home.destroy()
+            return False
+        GLib.timeout_add(450, save)
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

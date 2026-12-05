@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Confu OS · Richieste del telefono
+Comment=Apri il terminale Confu per controllare la coda
+Exec=/usr/libexec/confu/console
+Icon=confu-os
+Terminal=true
+Type=Application
+Categories=System;

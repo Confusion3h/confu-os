@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+case ":${XDG_CURRENT_DESKTOP:-}:" in *:XFCE:*|*:Xfce:*) ;; *) echo 'Avvia la configurazione da una sessione Xfce.' >&2; exit 1 ;; esac
+command -v xfce4-panel-profiles >/dev/null || { echo 'Installa xfce4-panel-profiles.' >&2; exit 1; }
+savedir=${XDG_CONFIG_HOME:-"$HOME/.config"}/confu
+mkdir -p "$savedir"
+if [ "${1:-}" = --live ]; then
+  [ ! -f "$savedir/live-layout-applied" ] || exit 0
+else
+  printf '%s' 'Sostituire la barra Xfce con il layout Confu? Il layout attuale viene salvato. Scrivi APPLICA: '
+  read -r answer
+  [ "$answer" = APPLICA ] || exit 0
+fi
+umask 077
+backup=$(mktemp -d "$savedir/pannello-XXXXXX")
+xfce4-panel-profiles save "$backup/precedente.tar.bz2"
+echo "Backup barra: $backup/precedente.tar.bz2"
+if ! xfce4-panel-profiles load /usr/share/confu/desktop/Confu-Desktop.tar.bz2; then
+  echo 'Caricamento non riuscito: ripristino la barra precedente.' >&2
+  xfce4-panel-profiles load "$backup/precedente.tar.bz2"
+  exit 1
+fi
+if [ "${1:-}" = --live ]; then : > "$savedir/live-layout-applied"; fi

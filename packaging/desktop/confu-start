@@ -1,0 +1,133 @@
+#!/usr/bin/python3
+"""Menu for installed desktop applications. No shell is used to launch shortcuts."""
+import sys
+import unicodedata
+from pathlib import Path
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gio, GLib, Gtk
+
+
+def norm(text):
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+
+
+class Start(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="it.confu.os.Start")
+        self.window = None
+
+    def do_activate(self):
+        if self.window:
+            self.window.present()
+            return
+        self.window = Gtk.ApplicationWindow(application=self, title="Confu Start")
+        self.window.set_default_size(488, 490)
+        self.window.set_skip_taskbar_hint(True)
+        self.window.set_keep_above(True)
+        self.window.get_style_context().add_class("start")
+        settings = Gtk.Settings.get_default()
+        move = settings.get_property("gtk-enable-animations")
+        provider = Gtk.CssProvider()
+        theme = Path(__file__).resolve().with_name("start.css").read_bytes()
+        if not move:
+            theme += b"\nrow.start-row { transition: none; }"
+        provider.load_from_data(theme)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        header = Gtk.HeaderBar(title="Confu Start", subtitle="Tutte le tue app")
+        header.set_show_close_button(True)
+        header.get_style_context().add_class("start")
+        self.window.set_titlebar(header)
+
+        self.reveal = Gtk.Revealer()
+        self.reveal.set_transition_type(Gtk.RevealerTransitionType.SLIDE_UP)
+        self.reveal.set_transition_duration(185 if move else 0)
+        self.window.add(self.reveal)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.get_style_context().add_class("start-inner")
+        self.reveal.add(box)
+        self.search = Gtk.SearchEntry(placeholder_text="Cerca un’app…")
+        self.search.get_style_context().add_class("start-search")
+        box.pack_start(self.search, False, False, 0)
+        self.search.connect("changed", lambda _: self.refresh())
+        self.search.connect("activate", lambda _: self.open_first())
+
+        title = Gtk.Label(label="A P P L I C A Z I O N I", xalign=0)
+        title.get_style_context().add_class("start-kicker")
+        box.pack_start(title, False, False, 0)
+
+        pane = Gtk.ScrolledWindow()
+        pane.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        box.pack_start(pane, True, True, 0)
+        self.results = Gtk.ListBox()
+        self.results.get_style_context().add_class("start-list")
+        self.results.connect("row-activated", lambda _, row: self.launch(row))
+        self.results.set_placeholder(Gtk.Label(label="Nessuna app corrispondente."))
+        pane.add(self.results)
+
+        self.window.connect("key-press-event", self.key)
+        self.refresh()
+        self.window.show_all()
+        monitor = self.window.get_display().get_monitor_at_window(self.window.get_window())
+        if monitor is not None:
+            area = monitor.get_workarea()
+            self.window.move(area.x + 14, max(area.y + 14, area.y + area.height - 514))
+        def reveal():
+            self.reveal.set_reveal_child(True)
+            self.search.grab_focus()
+            return GLib.SOURCE_REMOVE
+        GLib.idle_add(reveal)
+
+    def key(self, window, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.quit()
+            return True
+        return False
+
+    def refresh(self):
+        for row in self.results.get_children():
+            self.results.remove(row)
+        find = norm(self.search.get_text()).strip()
+        apps = sorted(
+            (a for a in Gio.AppInfo.get_all() if a.should_show() and a.get_id() != "confu-start.desktop"),
+            key=lambda a: norm(a.get_display_name()),
+        )
+        for app in apps:
+            name = app.get_display_name()
+            if find not in norm(name + " " + (app.get_description() or "")):
+                continue
+            row = Gtk.ListBoxRow()
+            row.app = app
+            row.get_style_context().add_class("start-row")
+            item = Gtk.Box(spacing=12)
+            icon = app.get_icon()
+            if icon is not None:
+                item.pack_start(Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DND), False, False, 0)
+            item.pack_start(Gtk.Label(label=name, xalign=0), True, True, 0)
+            row.add(item)
+            self.results.add(row)
+        self.results.show_all()
+
+    def open_first(self):
+        row = self.results.get_selected_row() or self.results.get_row_at_index(0)
+        if row is not None:
+            self.launch(row)
+
+    def launch(self, row):
+        try:
+            row.app.launch([], self.window.get_display().get_app_launch_context())
+        except GLib.Error as error:
+            msg = Gtk.MessageDialog(transient_for=self.window, modal=True, buttons=Gtk.ButtonsType.OK, text="Impossibile aprire l’app")
+            msg.format_secondary_text(error.message)
+            msg.run()
+            msg.destroy()
+            return
+        self.quit()
+
+
+if __name__ == "__main__":
+    sys.exit(Start().run(sys.argv))

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Confu OS · Diagnostica
+Comment=Mostra lo stato locale del computer
+Exec=/usr/libexec/confu/console inspect
+Icon=confu-os
+Terminal=true
+Type=Application
+Categories=System;

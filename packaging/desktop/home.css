@@ -1,0 +1,19 @@
+window.confu { color: #262d43; background-color: #e6e8f4; }
+headerbar.confu { background-image: linear-gradient(to right,#ffffff,#f0edf8); color: #303752; border: 0; min-height: 34px; }
+.layout { background-image: url("WALLPAPER_URI"); background-size: cover; background-position: center; }
+.rail { background-color: rgba(251,251,255,0.65); border: 1px solid rgba(255,255,255,0.78); border-radius: 23px; padding: 11px; }
+.rail button { padding: 8px; border-radius: 13px; border: 0; background-image: none; background-color: transparent; box-shadow: none; color: #384160; }
+.rail button:hover, .rail button.current { background-color: rgba(255,255,255,0.94); }
+.panel { padding: 23px; border: 1px solid rgba(255,255,255,0.92); background-color: rgba(252,252,255,0.70); border-radius: 23px; }
+.hero { background-color: rgba(253,252,255,0.56); }
+.eyebrow { color: #4a5876; font-size: 11px; font-weight: bold; letter-spacing: 1.8px; }
+.title { font-size: 47px; font-weight: 700; color: #202840; }
+.subtitle { color: #3d4968; font-size: 14px; }
+.section { font-size: 20px; font-weight: bold; color: #202840; }
+.tile { background-color: rgba(255,255,255,0.80); border: 1px solid rgba(255,255,255,0.98); border-radius: 15px; padding: 13px; }
+.tile-title { color: #28314a; font-size: 13px; font-weight: bold; }
+.tile-copy { color: #485471; font-size: 12px; }
+button.action { background-image: linear-gradient(to bottom,#ffffff,#f4f4fa); color: #262d43; border: 1px solid #ffffff; border-radius: 22px; box-shadow: none; padding: 11px 16px; font-weight: bold; text-shadow: none; }
+button.action:hover { background-image: linear-gradient(to bottom,#ffffff,#e9e9f7); }
+button.action:focus, .rail button:focus { outline-color: #5266a0; outline-style: solid; outline-width: 2px; outline-offset: -3px; }
+.footer { color: #344161; font-size: 11px; }

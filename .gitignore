@@ -1,0 +1,12 @@
+/dist/
+/build/
+*.deb
+*.apk
+*.iso
+*.img
+*.raw
+*.jks
+*.keystore
+*.env
+*.env.*
+__pycache__/

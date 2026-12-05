@@ -1,10 +1,10 @@
-# Confu OS RC2: installazione senza mirror
+# Confu OS RC4: installazione senza mirror
 
 RC1 scaricava i componenti dell'installer e il desktop durante l'installazione.
 Il nuovo percorso usa la Live Xfce ufficiale Debian 13.8 per PC Intel/AMD a 64
 bit. La base e le dipendenze Confu sono disponibili localmente.
 
-## Se hai la ISO Confu OS Live RC2
+## Se hai la ISO Confu OS Live RC4
 
 1. Crea una VM senza rete con disco nuovo da almeno 24 GB, 4 GB di RAM e
    firmware UEFI. Collega l'ISO, senza passare dischi reali alla VM.
@@ -49,7 +49,7 @@ in sola lettura; OUTPUT è un filesystem locale separato per l'overlay e il
 risultato; PAYLOAD è la cartella dei pacchetti verificati. Servono mksquashfs,
 dpkg e almeno 7 GB liberi su OUTPUT. Poi, sulla macchina di build:
 
-    ./installer/build-offline-iso.sh debian-live-13.8.0-amd64-xfce.iso OUTPUT Confu-OS-0.3-RC2-Live-amd64.iso
+    ./installer/build-offline-iso.sh debian-live-13.8.0-amd64-xfce.iso OUTPUT Confu-OS-0.3-RC4-Live-amd64.iso
 
 Lo script controlla l'hash SHA512 della base e aggiorna le somme di integrità
 interne. Firmeremo la release stabile separatamente dopo la qualificazione.

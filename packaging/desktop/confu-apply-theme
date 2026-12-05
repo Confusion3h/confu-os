@@ -8,8 +8,22 @@ set_conf() {
 }
 set_conf xsettings /Net/ThemeName string Confu-Light
 set_conf xfwm4 /general/theme string Default
-# Xfce names monitor paths differently depending on display hardware.
-paths=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '^/backdrop/screen[^/]+/monitor[^/]+/workspace[0-9]+/(last-image|image-style)$' | sed 's@/[^/]*$@@' | sort -u || true)
+# Existing per-workspace keys may not exist at first login. Xfce on X11
+# identifies an active monitor by its RandR connector, not merely monitor0.
+configured=$(xfconf-query -c xfce4-desktop -l 2>/dev/null |
+  sed -nE 's@^(/backdrop/screen[^/]+/monitor[^/]+/workspace[0-9]+)/(last-image|image-style)$@\1@p' || true)
+count=$(xfconf-query -c xfwm4 -p /general/workspace_count 2>/dev/null || true)
+case "$count" in ''|*[!0-9]*|????*) count=1 ;; esac
+if [ "$count" -lt 1 ] || [ "$count" -gt 64 ]; then count=1; fi
+active=
+if [ -n "${DISPLAY:-}" ] && command -v xrandr >/dev/null; then
+  active=$(xrandr --query 2>/dev/null | awk -v n="$count" '
+    $1 == "Screen" { screen=$2; sub(/:$/, "", screen) }
+    $2 == "connected" && $1 ~ /^[A-Za-z0-9_.-]+$/ {
+      for (i=0;i<n;i++) printf "/backdrop/screen%d/monitor%s/workspace%d\n", screen, $1, i
+    }' || true)
+fi
+paths=$(printf '%s\n%s\n' "$configured" "$active" | sed '/^$/d' | sort -u)
 [ -n "$paths" ] || paths=/backdrop/screen0/monitor0/workspace0
 printf '%s\n' "$paths" | while IFS= read -r base; do
   set_conf xfce4-desktop "$base/last-image" string "$wallpaper"

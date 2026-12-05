@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 dest="${1:-dist}"
 arch="${2:-$(dpkg --print-architecture)}"
 case "$arch" in amd64|arm64) ;; *) echo 'architetture: amd64, arm64' >&2; exit 2 ;; esac
-version=0.3.0~rc2
+version=0.3.0~rc4
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 pkg="$stage/confu-os"
@@ -21,6 +21,7 @@ install -d "$pkg/usr/share/confu/desktop"
 python3 packaging/panel/build-profile.py "$pkg/usr/share/confu/desktop/Confu-Desktop.tar.bz2"
 install -Dm0644 packaging/confu-live-start.desktop "$pkg/usr/share/confu/desktop/confu-first-session.desktop"
 install -Dm0755 packaging/desktop/confu-apply-theme "$pkg/usr/bin/confu-apply-theme"
+install -Dm0755 packaging/desktop/confu-first-session "$pkg/usr/bin/confu-first-session"
 install -Dm0644 packaging/desktop/home.css "$pkg/usr/libexec/confu/home.css"
 install -Dm0644 packaging/desktop/confu-wallpaper.svg "$pkg/usr/share/backgrounds/confu-wallpaper.svg"
 install -Dm0644 packaging/desktop/Confu-Light/index.theme "$pkg/usr/share/themes/Confu-Light/index.theme"

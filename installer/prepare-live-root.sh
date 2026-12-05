@@ -29,7 +29,7 @@ chroot "$root" env DEBIAN_FRONTEND=noninteractive sh -c 'dpkg -i "$1"/*.deb' sh 
 rm -r -- "$pkgdir"
 rm -- "$root/usr/sbin/policy-rc.d"
 test -z "$(chroot "$root" dpkg --audit)"
-chroot "$root" dpkg-query -W confu-os xfce4-panel-profiles unattended-upgrades ethtool
+chroot "$root" dpkg-query -W confu-os xfce4-panel-profiles unattended-upgrades ethtool util-linux-extra
 install -Dm0644 "$root/usr/share/confu/desktop/confu-first-session.desktop" "$root/etc/xdg/autostart/confu-first-session.desktop"
 cat > "$root/etc/apt/apt.conf.d/20confu-security-updates" <<'APT'
 APT::Periodic::Update-Package-Lists "1";

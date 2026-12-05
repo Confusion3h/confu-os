@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=Confu OS Live · Desktop
-Comment=Applica il tema Confu e attiva la barra nella sessione live
+Name=Confu OS · Configurazione iniziale
+Comment=Applica una sola volta tema e barra Confu
 Type=Application
 OnlyShowIn=XFCE;
-Exec=sh -c "confu-apply-theme; exec confu-apply-layout --live"
+Exec=confu-first-session
 Terminal=false

@@ -1,4 +1,4 @@
-# Confu OS 0.3.0~rc2 · candidata al rilascio
+# Confu OS 0.3.0~rc4 · candidata al rilascio
 
 Debian 13 + Xfce, un servizio Confu scritto in Go, un'app Android per inviare
 Wake-on-LAN direttamente sul Wi-Fi di casa e una console mobile per inviare
@@ -12,7 +12,7 @@ uso quotidiano. Provala su una VM o su un PC secondario.
 Su Debian 13 amd64, usa il pacchetto fornito:
 
 ```sh
-sudo apt install ./confu-os_0.3.0~rc2_amd64.deb
+sudo apt install ./confu-os_0.3.0~rc4_amd64.deb
 confu inspect
 ```
 
@@ -39,7 +39,7 @@ resta facoltativa, non sostituisce il desktop.
 
 Per compilare dai sorgenti con Go 1.23 o successivo:
 `go test ./...` e poi `./packaging/build-deb.sh`.
-L'app Android ha un [repository separato](https://github.com/Confusion3h/confu-remote-android).
+L'app Android ha istruzioni separate in `android/`.
 
 ## 2 · Sospendi e sveglia dal Wi-Fi di casa (senza Raspberry)
 
@@ -145,8 +145,9 @@ la sessione: al ritorno resta in vigore il blocco schermo di Linux.
 
 ## Installazione offline e ricostruzione dell'ISO
 
-Il nuovo percorso sostituisce la dipendenza dal mirror dell'installer di RC1:
-Debian Live Xfce e Calamares portano il sistema sul disco dal supporto locale.
-Il kit offline può anche essere applicato su una Debian 13.8 Live Xfce amd64
-già installata. Vedi [la guida offline](docs/OFFLINE.md) per sicurezza,
-installazione in VM e ricostruzione dell'immagine.
+Il supporto Live usa Debian 13 Xfce e Calamares, con i pacchetti già presenti
+sul supporto. Per il primo test non serve un disco reale: crea una VM UEFI,
+con almeno 4 GB di RAM e un disco vuoto da almeno 24 GB. Dal menu scegli
+**Live system**, poi dal desktop **Install Debian**. Al termine scollega
+l'ISO e riparti dal disco virtuale. Vedi [la guida offline](docs/OFFLINE.md).
+Non installare ancora su un PC principale o su dischi contenenti dati.

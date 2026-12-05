@@ -1,0 +1,17 @@
+#!/bin/sh
+# Apply defaults once; later logins must not replace the user's preferences.
+set -eu
+case ":${XDG_CURRENT_DESKTOP:-}:" in *:XFCE:*|*:Xfce:*) ;; *) exit 0 ;; esac
+umask 077
+state_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/confu
+mkdir -p "$state_dir"
+theme_marker="$state_dir/initial-theme-applied"
+if [ ! -f "$theme_marker" ]; then
+  # The old image always applied the theme before marking the layout.
+  # Existing installations may already have the layout marker alone.
+  if [ ! -f "$state_dir/live-layout-applied" ]; then
+    confu-apply-theme
+  fi
+  : > "$theme_marker"
+fi
+exec confu-apply-layout --live
